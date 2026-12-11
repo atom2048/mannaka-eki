@@ -443,8 +443,8 @@
       { label: "Dさん", color: "#4a90d9" }
     ];
     var persons = [
-      { station: null, inputValue: "大宮" },
-      { station: null, inputValue: "横浜" }
+      { station: null, inputValue: "" },
+      { station: null, inputValue: "" }
     ];
     var currentMode = "balance";
     var lastRanking = null;
@@ -644,6 +644,10 @@
     }
 
     function compute(scroll) {
+      if (persons.every(function (p) { return !p.inputValue.trim(); })) {
+        resultsEl.innerHTML = '<div class="empty-note">2人の最寄り駅を入れると、待ち合わせにおすすめの駅を提案します。</div>';
+        return;
+      }
       if (!validateInputs()) {
         resultsEl.innerHTML = '<div class="empty-note">駅名を確認してください。候補リストから選ぶと確実です。</div>';
         return;
