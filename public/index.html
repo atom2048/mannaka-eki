@@ -391,9 +391,9 @@
     }
     // JR運賃の距離帯に寄せた近似テーブル(鉄道距離km → 円)
     function fareForKm(railKm) {
-      var tiers = [[3,150],[6,180],[10,210],[15,260],[20,320],[25,410],[30,490],[35,570],[40,660],[45,740],[50,830],[60,990],[70,1150],[80,1320],[90,1480],[100,1640]];
+      var tiers = [[3,150],[5,175],[7,200],[10,230],[13,270],[16,320],[20,390],[25,470],[30,560],[35,640],[40,720],[50,890],[60,1050],[70,1210],[80,1380],[90,1540],[100,1700]];
       for (var i = 0; i < tiers.length; i++) { if (railKm <= tiers[i][0]) return tiers[i][1]; }
-      return 1640 + Math.round((railKm - 100) * 26 / 10) * 10;
+      return 1700 + Math.round((railKm - 100) * 26 / 10) * 10;
     }
     // 距離帯ごとの平均速度で所要時間を近似(長距離ほど高速列車前提)
     function timeForKm(railKm, transfers) {
@@ -409,13 +409,17 @@
       var o = overrideFor(from, to);
       if (o) return { fare: o.fare, time: o.time, transfers: o.transfers, line: o.line };
       var straight = haversineKm(from, to);
-      var railKm = Math.max(1.5, straight * 1.28);
       var shared = null;
       for (var i = 0; i < from.lines.length; i++) {
         if (to.lines.indexOf(from.lines[i]) >= 0) { shared = from.lines[i]; break; }
       }
+      // 直通(同一路線)は直線距離に近く、乗り換え経路は迂回する
+      var railKm = Math.max(1.5, straight * (shared ? 1.18 : 1.28));
       var transfers = shared ? 0 : (railKm > 160 ? 2 : 1);
       var fare = fareForKm(railKm);
+      // 事業者を跨ぐ乗り換えは初乗り運賃が二重にかかるため加算する
+      // (例: 武蔵小金井→三鷹台はJR+京王で実運賃349円、単独計算だと210円と過小評価していた)
+      if (transfers >= 1 && railKm <= 60) fare += 120;
       var time = timeForKm(railKm, transfers);
       var line = shared ? shared : (from.lines[0] + " ほか");
       return { fare: fare, time: time, transfers: transfers, line: line };
