@@ -44,11 +44,17 @@ def call(method, path, data=None, content_type="application/json"):
 
 
 def build_module() -> str:
+    import base64
+
     html = (ROOT / "public/index.html").read_text(encoding="utf-8")
     src = (ROOT / "src/index.js").read_text(encoding="utf-8")
     needle = 'import HTML from "../public/index.html";'
     assert needle in src, "import line not found in src/index.js"
-    return src.replace(needle, "const HTML = " + json.dumps(html, ensure_ascii=False) + ";")
+    src = src.replace(needle, "const HTML = " + json.dumps(html, ensure_ascii=False) + ";")
+    og_needle = 'import OG_JPG_B64 from "../public/og.jpg";'
+    assert og_needle in src, "og import line not found in src/index.js"
+    og_b64 = base64.b64encode((ROOT / "public/og.jpg").read_bytes()).decode()
+    return src.replace(og_needle, "const OG_JPG_B64 = " + json.dumps(og_b64) + ";")
 
 
 def deploy_script():
