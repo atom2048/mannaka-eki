@@ -325,13 +325,13 @@
         var OVERRIDES = {
       "大宮|東京": ov(616, 34, 0, "JR上野東京ライン"),
       "横浜|東京": ov(528, 26, 0, "JR東海道線"),
-      "大宮|横浜": ov(925, 84, 1, "JR湘南新宿ライン"),
+      "大宮|横浜": ov(925, 84, 0, "JR湘南新宿ライン"),
       "大宮|池袋": ov(440, 32, 0, "JR埼京線"),
       "横浜|池袋": ov(518, 41, 0, "JR湘南新宿ライン"),
       "大宮|新宿": ov(473, 33, 0, "JR湘南新宿ライン"),
       "横浜|新宿": ov(571, 48, 0, "JR湘南新宿ライン"),
       "大宮|渋谷": ov(571, 36, 0, "JR湘南新宿ライン"),
-      "横浜|渋谷": ov(283, 27, 0, "東急東横線"),
+      "横浜|渋谷": ov(309, 31, 0, "東急東横線"),
       "大宮|上野": ov(483, 26, 0, "JR京浜東北線"),
       "横浜|上野": ov(571, 34, 0, "JR東海道線"),
       "大宮|品川": ov(649, 39, 0, "JR上野東京ライン"),
@@ -397,25 +397,26 @@
 
     // ---- 事業者別運賃表(IC運賃目安。scripts/fare_tables.py と同期) ----
     var FARE_TABLES = {
-      jr:      { tiers: [[3,150],[6,170],[10,195],[15,255],[20,341],[25,435],[30,525],[35,615],[40,705],[45,795],[50,885],[60,1020],[70,1190],[80,1360],[90,1530],[100,1690]], perKm: 16.5 },
+      jr:      { tiers: [[3,150],[6,170],[10,209],[15,255],[20,341],[25,435],[30,525],[35,615],[40,705],[45,795],[50,885],[60,1020],[70,1190],[80,1360],[90,1530],[100,1690]], perKm: 16.0 },
       metro:   { tiers: [[6,178],[11,209],[19,252],[27,293],[40,335]], perKm: 8 },
       toei:    { tiers: [[4,178],[9,220],[15,272],[21,324],[27,377],[40,430]], perKm: 9 },
       subway:  { tiers: [[6,180],[11,220],[19,270],[27,320],[40,370]], perKm: 8 },
-      keio:    { tiers: [[3,140],[6,170],[9,210],[13,250],[17,290],[21,330],[25,370],[30,420],[40,510],[50,600],[60,690]], perKm: 9 },
-      odakyu:  { tiers: [[3,140],[6,170],[10,210],[14,250],[18,290],[22,330],[27,380],[32,430],[40,520],[50,620],[60,720],[80,900]], perKm: 9 },
-      tokyu:   { tiers: [[4,140],[7,180],[11,220],[15,260],[20,310],[25,360],[30,410],[40,500]], perKm: 9 },
+      keio:    { tiers: [[3,140],[6,160],[9,210],[13,220],[17,250],[21,280],[25,310],[30,350],[40,420],[50,500],[60,580]], perKm: 8 },
+      odakyu:  { tiers: [[3,140],[6,160],[10,190],[14,220],[18,260],[22,300],[27,340],[32,390],[40,470],[50,560],[60,650],[80,820]], perKm: 8.5 },
+      tokyu:   { tiers: [[4,140],[7,170],[11,210],[15,240],[20,280],[25,320],[30,360],[40,440]], perKm: 8 },
       seibu:   { tiers: [[4,157],[7,188],[10,220],[12,252],[16,284],[20,330],[25,390],[30,450],[40,560],[50,670],[60,780],[80,980]], perKm: 10 },
       tobu:    { tiers: [[4,150],[7,190],[10,220],[14,260],[18,310],[23,360],[28,410],[35,480],[45,580],[60,730],[80,920],[100,1100]], perKm: 9 },
-      keisei:  { tiers: [[3,150],[6,180],[10,220],[14,260],[18,310],[23,360],[30,440],[40,550],[60,740],[80,920]], perKm: 9 },
-      keikyu:  { tiers: [[3,150],[6,180],[10,220],[14,260],[18,300],[23,350],[30,430],[40,530],[60,720]], perKm: 9 },
+      keisei:  { tiers: [[3,150],[6,190],[10,240],[14,290],[18,340],[23,400],[30,490],[40,620],[60,840],[80,1060]], perKm: 10 },
+      keikyu:  { tiers: [[3,150],[6,190],[10,240],[14,280],[18,330],[23,400],[30,460],[40,560],[60,760]], perKm: 9.5 },
       sotetsu: { tiers: [[4,150],[7,190],[11,230],[15,270],[20,320],[25,370],[30,420],[40,510]], perKm: 9 },
+      mm:      { tiers: [[3,190],[5,230],[8,280]], perKm: 9 },
       private: { tiers: [[3,160],[6,200],[10,240],[15,300],[20,360],[25,420],[30,480],[40,600],[50,720],[60,840],[80,1060],[100,1280]], perKm: 11 }
     };
     var OP_TABLE_NAME = {
       "東京地下鉄": "metro", "東京都": "toei", "京王電鉄": "keio",
       "小田急電鉄": "odakyu", "東急電鉄": "tokyu", "西武鉄道": "seibu",
       "東武鉄道": "tobu", "京成電鉄": "keisei", "京浜急行電鉄": "keikyu",
-      "相模鉄道": "sotetsu",
+      "相模鉄道": "sotetsu", "横浜高速鉄道": "mm",
       "横浜市": "subway", "大阪市高速電気軌道": "subway", "名古屋市": "subway",
       "京都市": "subway", "神戸市": "subway", "福岡市": "subway",
       "札幌市": "subway", "仙台市": "subway"
@@ -448,6 +449,60 @@
         opTable.push(tableKeyForOp(op));
       });
       var walkOp = ops.indexOf("徒歩");
+      // 直通運転ペア(路線名が変わっても乗り換えなし)。キー: "事業者|路線"
+      var THROUGH_PAIRS = [
+        // JR各線の直通(湘南新宿ライン・上野東京ライン・京浜東北線・中央総武直通等)
+        ["東日本旅客鉄道|中央線","東日本旅客鉄道|総武線"],["東日本旅客鉄道|中央線","東日本旅客鉄道|青梅線"],
+        ["東日本旅客鉄道|中央線","東日本旅客鉄道|五日市線"],["東日本旅客鉄道|青梅線","東日本旅客鉄道|五日市線"],
+        ["東日本旅客鉄道|東北線","東日本旅客鉄道|赤羽線"],["東日本旅客鉄道|東北線","東日本旅客鉄道|東海道線"],
+        ["東日本旅客鉄道|東北線","東日本旅客鉄道|根岸線"],["東日本旅客鉄道|高崎線","東日本旅客鉄道|東海道線"],
+        ["東日本旅客鉄道|常磐線","東日本旅客鉄道|東海道線"],["東日本旅客鉄道|赤羽線","東日本旅客鉄道|山手線"],
+        ["東日本旅客鉄道|赤羽線","東日本旅客鉄道|横須賀線"],["東日本旅客鉄道|赤羽線","東日本旅客鉄道|東海道線"],
+        ["東日本旅客鉄道|山手線","東日本旅客鉄道|東海道線"],["東日本旅客鉄道|山手線","東日本旅客鉄道|横須賀線"],
+        ["東日本旅客鉄道|東海道線","東日本旅客鉄道|伊東線"],["東日本旅客鉄道|横須賀線","東日本旅客鉄道|総武線"],
+        ["東日本旅客鉄道|総武線","東日本旅客鉄道|成田線"],["東日本旅客鉄道|総武線","東日本旅客鉄道|内房線"],
+        ["東日本旅客鉄道|総武線","東日本旅客鉄道|外房線"],["東日本旅客鉄道|内房線","東日本旅客鉄道|外房線"],
+        ["東日本旅客鉄道|成田線","東日本旅客鉄道|鹿島線"],["東日本旅客鉄道|横浜線","東日本旅客鉄道|根岸線"],
+        ["東日本旅客鉄道|川越線","東日本旅客鉄道|赤羽線"],["東日本旅客鉄道|川越線","東京臨海高速鉄道|臨海副都心線"],
+        ["東日本旅客鉄道|赤羽線","東京臨海高速鉄道|臨海副都心線"],["東日本旅客鉄道|京葉線","東日本旅客鉄道|武蔵野線"],
+        ["東日本旅客鉄道|中央線","東日本旅客鉄道|篠ノ井線"],["東日本旅客鉄道|篠ノ井線","東日本旅客鉄道|信越線"],
+        ["東日本旅客鉄道|東北線","東日本旅客鉄道|山手線"],
+        // 首都圏私鉄・地下鉄の相互直通
+        ["東武鉄道|伊勢崎線","東京地下鉄|2号線日比谷線"],["東武鉄道|伊勢崎線","東京地下鉄|11号線半蔵門線"],
+        ["東武鉄道|伊勢崎線","東武鉄道|日光線"],["東武鉄道|東上本線","東京地下鉄|8号線有楽町線"],
+        ["東武鉄道|東上本線","東京地下鉄|13号線副都心線"],["西武鉄道|池袋線","西武鉄道|西武有楽町線"],
+        ["西武鉄道|西武有楽町線","東京地下鉄|8号線有楽町線"],["西武鉄道|西武有楽町線","東京地下鉄|13号線副都心線"],
+        ["東京地下鉄|8号線有楽町線","東京地下鉄|13号線副都心線"],["東急電鉄|東横線","横浜高速鉄道|みなとみらい21線"],
+        ["東急電鉄|東横線","東京地下鉄|13号線副都心線"],["東急電鉄|目黒線","東京地下鉄|7号線南北線"],
+        ["東急電鉄|目黒線","東京都|6号線三田線"],["東急電鉄|田園都市線","東京地下鉄|11号線半蔵門線"],
+        ["小田急電鉄|小田原線","東京地下鉄|9号線千代田線"],["小田急電鉄|多摩線","小田急電鉄|小田原線"],
+        ["京王電鉄|京王線","京王電鉄|相模原線"],["京王電鉄|京王線","東京都|10号線新宿線"],
+        ["東京都|1号線浅草線","京浜急行電鉄|本線"],["京浜急行電鉄|本線","京浜急行電鉄|空港線"],
+        ["京浜急行電鉄|本線","京浜急行電鉄|久里浜線"],["京浜急行電鉄|本線","京浜急行電鉄|逗子線"],
+        ["東京都|1号線浅草線","京成電鉄|押上線"],["京成電鉄|押上線","京成電鉄|本線"],
+        ["京成電鉄|本線","北総鉄道|北総線"],["北総鉄道|北総線","京成電鉄|成田空港線"],
+        ["京成電鉄|本線","京成電鉄|成田空港線"],["京成電鉄|本線","芝山鉄道|芝山鉄道線"],
+        ["東京地下鉄|5号線東西線","東葉高速鉄道|東葉高速線"],["東京地下鉄|7号線南北線","埼玉高速鉄道|埼玉高速鉄道線"],
+        ["相模鉄道|相鉄本線","相模鉄道|相鉄新横浜線"],["相模鉄道|相鉄新横浜線","東急電鉄|東急新横浜線"],
+        ["東急電鉄|東急新横浜線","東急電鉄|目黒線"],["東急電鉄|東急新横浜線","東急電鉄|東横線"],
+        ["相模鉄道|相鉄新横浜線","東日本旅客鉄道|赤羽線"],["西武鉄道|新宿線","西武鉄道|拝島線"],
+        ["西武鉄道|池袋線","西武鉄道|西武秩父線"],["京王電鉄|京王線","京王電鉄|高尾線"],
+        ["西日本旅客鉄道|東海道線","西日本旅客鉄道|山陽線"],["西日本旅客鉄道|関西線","西日本旅客鉄道|大阪環状線"],
+        ["西日本旅客鉄道|大阪環状線","西日本旅客鉄道|阪和線"],["西日本旅客鉄道|東海道線","西日本旅客鉄道|湖西線"],
+        ["西日本旅客鉄道|湖西線","西日本旅客鉄道|北陸線"],["西日本旅客鉄道|関西線","西日本旅客鉄道|片町線"]
+      ];
+      var segIdOf = {};
+      ops.forEach(function (op, oi) {
+        GRAPH_DATA.lines.forEach(function (ln, li) { segIdOf[op + "|" + ln] = oi * 1024 + li; });
+      });
+      var throughSet = new Set();
+      THROUGH_PAIRS.forEach(function (pr) {
+        var a = segIdOf[pr[0]], b = segIdOf[pr[1]];
+        if (a !== undefined && b !== undefined) {
+          throughSet.add(a * 262144 + b);
+          throughSet.add(b * 262144 + a);
+        }
+      });
       var adj = [];
       function speedKmh(oi, kind) {
         var tbl = opTable[oi];
@@ -459,16 +514,22 @@
       }
       GRAPH_DATA.edges.forEach(function (e) {
         var a = e[0], b = e[1], km = e[2] / 10, oi = e[3], li = e[4], kind = e[5];
+        // 徒歩連絡は同一駅構内レベルの300m以内だけを使う。500m級の徒歩を許すと
+        // 隣駅まで歩いて第二事業者の運賃を回避する経路が「乗り換えなし」で勝ってしまう
+        // (例: 国分寺→落合が東中野から徒歩でJR運賃のみ341円になっていた)。
+        if (oi === walkOp && km > 0.3) return;
         var t = oi === walkOp ? km / 4.8 * 60 + 3 : km / speedKmh(oi, kind) * 60 + 0.35;
         (adj[a] || (adj[a] = [])).push([b, km, oi, li, t]);
         (adj[b] || (adj[b] = [])).push([a, km, oi, li, t]);
       });
       GRAPH = { adj: adj, opGroup: opGroup, opTable: opTable, walkOp: walkOp,
-                stationNode: GRAPH_DATA.stationNode, lines: GRAPH_DATA.lines };
+                stationNode: GRAPH_DATA.stationNode, lines: GRAPH_DATA.lines,
+                throughSet: throughSet };
       return GRAPH;
     }
 
     var LAMBDA_TIME = 8; // 経路選択における時間価値(円/分)
+    var TRANSFER_COST = 30; // 経路選択における乗り換え1回のコスト換算(円)
     var TRANSFER_PENALTY_MIN = 4;
     // srcNode から全ノードへ Dijkstra。(ノード,事業者グループ)ごとに最良ラベル1つ。
     // 戻り値: node -> {fare, time, transfers, line}
@@ -500,10 +561,16 @@
         }
         return top;
       }
-      // label: {cost,node,group,fare,segKm,time,transfers,prevKey,lineIdx}
-      var startKey = srcNode * 512 + 0; // group=-2.. を +2 して格納
+      // label: {cost,node,group,fare,segKm,time,transfers,prevKey,lineIdx,lastSeg}
+      // 状態は (ノード, 事業者グループ, 直前に乗った路線) で分ける。
+      // 乗り換えは事業者変更ではなく路線変更で数える(同一事業者内の
+      // 路線変更も乗り換え1回。直通運転ペアだけ例外)。
+      function stateKey(node, group, lastSeg) {
+        return (node * 512 + (group + 2)) * 262144 + (lastSeg + 1);
+      }
+      var startKey = stateKey(srcNode, -1, -1);
       best.set(startKey, { cost: 0, node: srcNode, group: -1, fare: 0, segKm: 0,
-                           time: 0, transfers: 0, prevKey: -1, lineIdx: -1 });
+                           time: 0, transfers: 0, prevKey: -1, lineIdx: -1, lastSeg: -1, lastLineIdx: -1 });
       heapPush(0, startKey);
       while (heap.length) {
         var popped = heapPop();
@@ -514,31 +581,42 @@
         var nbrs = G.adj[cur.node] || [];
         for (var i = 0; i < nbrs.length; i++) {
           var e = nbrs[i], to = e[0], km = e[1], oi = e[2], li = e[3], et = e[4];
-          var nfare, nseg, nt, ntr, ngroup;
+          var nfare, nseg, nt, ntr, ngroup, nlastSeg;
           if (oi === G.walkOp) {
-            ngroup = -2; nfare = cur.fare; nseg = 0;
-            nt = cur.time + et; ntr = cur.transfers;
+            // 徒歩連絡では事業者区間と直前路線を保持する(次に乗る路線との
+            // 比較で乗り換えを数える)。運賃はかからない。
+            ngroup = cur.group; nfare = cur.fare; nseg = cur.segKm;
+            nt = cur.time + et; ntr = cur.transfers; nlastSeg = cur.lastSeg;
           } else {
             ngroup = G.opGroup[oi];
+            nlastSeg = oi * 1024 + li;
+            var lineChange = cur.lastSeg >= 0 && nlastSeg !== cur.lastSeg;
+            // JR各社を跨いで同名路線が続く場合(東海道線など)は乗り換えではない
+            if (lineChange && li === cur.lastLineIdx && ngroup === cur.group) lineChange = false;
+            var through = lineChange && G.throughSet.has(cur.lastSeg * 262144 + nlastSeg);
+            var isTransfer = lineChange && !through;
+            ntr = cur.transfers + (isTransfer ? 1 : 0);
+            nt = cur.time + et + (isTransfer ? TRANSFER_PENALTY_MIN : 0);
             if (ngroup === cur.group) {
+              // 同一事業者グループ内は乗車距離を通しで運賃計算
+              // (JR各社通し、メトロ内・私鉄内の路線変更も通し)
               nseg = cur.segKm + km;
               nfare = cur.fare - fareForTable(G.opTable[oi], cur.segKm)
                                + fareForTable(G.opTable[oi], nseg);
-              nt = cur.time + et; ntr = cur.transfers;
             } else {
+              // 事業者を跨ぐと初乗り運賃が新たにかかる
               nseg = km;
               nfare = cur.fare + fareForTable(G.opTable[oi], km);
-              nt = cur.time + et + (cur.group >= 0 ? TRANSFER_PENALTY_MIN : 0);
-              ntr = cur.transfers + ((cur.group >= 0 || cur.fare > 0) ? 1 : 0);
             }
           }
-          var ncost = timeOptimal ? nt : nfare + LAMBDA_TIME * nt;
-          var nkey = to * 512 + (ngroup + 2);
+          var ncost = timeOptimal ? nt : nfare + LAMBDA_TIME * nt + TRANSFER_COST * ntr;
+          var nkey = stateKey(to, ngroup, nlastSeg);
           var old = best.get(nkey);
           if (!old || ncost < old.cost - 1e-9) {
             best.set(nkey, { cost: ncost, node: to, group: ngroup, fare: nfare,
                              segKm: nseg, time: nt, transfers: ntr,
-                             prevKey: key, lineIdx: li });
+                             prevKey: key, lineIdx: li, lastSeg: nlastSeg,
+                             lastLineIdx: oi === G.walkOp ? cur.lastLineIdx : li });
             heapPush(ncost, nkey);
           }
         }
@@ -553,8 +631,8 @@
       perNode.forEach(function (label, node) {
         var seq = [], x = label;
         while (x && x.lineIdx !== -1) {
-          var name = G.lines[x.lineIdx];
-          if (name !== "徒歩連絡" && seq[seq.length - 1] !== name) seq.push(name);
+          var name = G.lines[x.lineIdx] === "徒歩連絡" ? "徒歩" : G.lines[x.lineIdx];
+          if (seq.indexOf(name) < 0) seq.push(name);
           x = best.get(x.prevKey);
         }
         seq.reverse();
